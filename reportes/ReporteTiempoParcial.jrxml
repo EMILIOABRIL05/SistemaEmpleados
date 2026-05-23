@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ReporteTiempoParcial" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="22222222-2222-2222-2222-222222222222">
+    <parameter name="cedula" class="java.lang.String"/>
+    <parameter name="mes" class="java.lang.Integer"/>
+    <parameter name="anio" class="java.lang.Integer"/>
+    <queryString><![CDATA[
+SELECT CONCAT(e.estNombre,' ',e.estApellido) AS empleado,
+       e.estCedula AS cedula,
+       a.asiFecha AS fecha,
+       a.asiHoraEntrada AS hora_entrada,
+       a.asiHoraSalida AS hora_salida,
+       a.asiHorasTrabajadas AS horas_trabajadas,
+       e.estTarifaHora AS tarifa_hora,
+       ((SELECT IFNULL(SUM(a2.asiHorasTrabajadas),0) FROM asistencias a2
+          WHERE a2.estId=e.estId AND MONTH(a2.asiFecha)=$P{mes} AND YEAR(a2.asiFecha)=$P{anio})
+          * e.estTarifaHora
+        - (SELECT IFNULL(SUM(a3.asiDescuentoTotal),0) FROM asistencias a3
+          WHERE a3.estId=e.estId AND MONTH(a3.asiFecha)=$P{mes} AND YEAR(a3.asiFecha)=$P{anio})) AS total_a_pagar
+FROM empleados e
+INNER JOIN asistencias a ON e.estId=a.estId
+WHERE e.estCedula=$P{cedula}
+  AND e.estTipo='tiempo_parcial'
+  AND MONTH(a.asiFecha)=$P{mes}
+  AND YEAR(a.asiFecha)=$P{anio}
+ORDER BY a.asiFecha
+    ]]></queryString>
+    <field name="empleado" class="java.lang.String"/>
+    <field name="cedula" class="java.lang.String"/>
+    <field name="fecha" class="java.sql.Date"/>
+    <field name="hora_entrada" class="java.sql.Time"/>
+    <field name="hora_salida" class="java.sql.Time"/>
+    <field name="horas_trabajadas" class="java.math.BigDecimal"/>
+    <field name="tarifa_hora" class="java.math.BigDecimal"/>
+    <field name="total_a_pagar" class="java.math.BigDecimal"/>
+    <title><band height="50"><staticText><reportElement x="0" y="0" width="500" height="30"/><text><![CDATA[Reporte Tiempo Parcial]]></text></staticText></band></title>
+    <columnHeader><band height="20"><staticText><reportElement x="0" y="0" width="802" height="20"/><text><![CDATA[Use el Report Wizard de NetBeans para disenar columnas con los campos declarados.]]></text></staticText></band></columnHeader>
+    <detail><band height="18"><textField><reportElement x="0" y="0" width="802" height="18"/><textFieldExpression><![CDATA[$F{fecha} + "  " + $F{empleado} + "  Horas: " + $F{horas_trabajadas} + "  Tarifa: " + $F{tarifa_hora} + "  Total: " + $F{total_a_pagar}]]></textFieldExpression></textField></band></detail>
+</jasperReport>

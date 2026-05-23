@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ReporteTiempoCompleto" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="11111111-1111-1111-1111-111111111111">
+    <parameter name="cedula" class="java.lang.String"/>
+    <parameter name="mes" class="java.lang.Integer"/>
+    <parameter name="anio" class="java.lang.Integer"/>
+    <queryString><![CDATA[
+SELECT CONCAT(e.estNombre,' ',e.estApellido) AS empleado,
+       e.estCedula AS cedula,
+       a.asiFecha AS fecha,
+       a.asiHoraEntrada AS hora_entrada,
+       a.asiHoraSalida AS hora_salida,
+       a.asiMinutosAtraso AS minutos_atraso,
+       a.asiMinutosSalidaAnticipada AS minutos_salida_anticipada,
+       a.asiDescuentoTotal AS descuento_total,
+       e.estSueldoBase AS sueldo_base,
+       (e.estSueldoBase - IFNULL((SELECT SUM(a2.asiDescuentoTotal)
+          FROM asistencias a2 WHERE a2.estId=e.estId
+          AND MONTH(a2.asiFecha)=$P{mes} AND YEAR(a2.asiFecha)=$P{anio}),0)) AS sueldo_neto
+FROM empleados e
+INNER JOIN asistencias a ON e.estId=a.estId
+WHERE e.estCedula=$P{cedula}
+  AND e.estTipo='tiempo_completo'
+  AND MONTH(a.asiFecha)=$P{mes}
+  AND YEAR(a.asiFecha)=$P{anio}
+ORDER BY a.asiFecha
+    ]]></queryString>
+    <field name="empleado" class="java.lang.String"/>
+    <field name="cedula" class="java.lang.String"/>
+    <field name="fecha" class="java.sql.Date"/>
+    <field name="hora_entrada" class="java.sql.Time"/>
+    <field name="hora_salida" class="java.sql.Time"/>
+    <field name="minutos_atraso" class="java.lang.Integer"/>
+    <field name="minutos_salida_anticipada" class="java.lang.Integer"/>
+    <field name="descuento_total" class="java.math.BigDecimal"/>
+    <field name="sueldo_base" class="java.math.BigDecimal"/>
+    <field name="sueldo_neto" class="java.math.BigDecimal"/>
+    <title><band height="50"><staticText><reportElement x="0" y="0" width="500" height="30"/><text><![CDATA[Reporte Tiempo Completo]]></text></staticText></band></title>
+    <columnHeader><band height="20"><staticText><reportElement x="0" y="0" width="802" height="20"/><text><![CDATA[Use el Report Wizard de NetBeans para disenar columnas con los campos declarados.]]></text></staticText></band></columnHeader>
+    <detail><band height="18"><textField><reportElement x="0" y="0" width="802" height="18"/><textFieldExpression><![CDATA[$F{fecha} + "  " + $F{empleado} + "  Entrada: " + $F{hora_entrada} + "  Salida: " + $F{hora_salida} + "  Desc: " + $F{descuento_total} + "  Neto: " + $F{sueldo_neto}]]></textFieldExpression></textField></band></detail>
+</jasperReport>
